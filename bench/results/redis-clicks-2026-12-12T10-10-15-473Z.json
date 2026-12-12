@@ -1,0 +1,28 @@
+{
+  "label": "redis-clicks",
+  "cacheEnabled": "1",
+  "clickLogging": "1",
+  "date": "2026-12-12T10:10:15.473Z",
+  "connections": 50,
+  "durationSec": 20,
+  "requestsPerSec": 7934,
+  "totalRequests": 158671,
+  "latencyMs": {
+    "p50": 5.99,
+    "p95": 8.92,
+    "p99": 11.36,
+    "max": 31.6
+  },
+  "statusCodes": {
+    "302": 150801,
+    "404": 7870
+  },
+  "socketErrors": 0,
+  "timeouts": 0,
+  "cache": {
+    "hits": 158721,
+    "misses": 0,
+    "errors": 0,
+    "ratio": 1
+  }
+}

@@ -18,6 +18,7 @@ const autocannon = require('autocannon');
 const label = process.argv[2] || 'run';
 const cacheArg = (process.argv.find((a) => a.startsWith('cache=')) || '').split('=')[1];
 const clicksArg = (process.argv.find((a) => a.startsWith('clicks=')) || '').split('=')[1];
+const rlArg = (process.argv.find((a) => a.startsWith('rl=')) || '').split('=')[1];
 const PORT = 3100; // separate port so it doesn't clash with a dev server on 3000
 const BASE = `http://localhost:${PORT}`;
 const CONNECTIONS = 50;
@@ -71,7 +72,8 @@ function run(seconds, onResponse) {
 }
 
 async function main() {
-  const env = { ...process.env, PORT: String(PORT) };
+  // Disable per-IP rate limiting during load tests by default (all 50 connections share 127.0.0.1).
+  const env = { ...process.env, PORT: String(PORT), RL_ENABLED: rlArg ?? '0' };
   if (cacheArg !== undefined) env.CACHE_ENABLED = cacheArg;
   if (clicksArg !== undefined) env.CLICK_LOGGING = clicksArg;
 

@@ -9,7 +9,8 @@
     "seed": "node --env-file=.env bench/seed.js",
     "bench": "node --env-file=.env bench/redirect-bench.js",
     "cache-check": "node --env-file=.env bench/cache-check.js",
-    "migrate": "psql \"$DATABASE_URL\" -f schema.sql",
+    "abuse-check": "node --env-file=.env bench/abuse-and-clicks-check.js",
+    "migrate": "node --env-file=.env bench/migrate.js",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {

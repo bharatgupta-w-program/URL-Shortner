@@ -2,6 +2,7 @@ const express = require('express');
 const pool = require('../db');
 const auth = require('../auth');
 const cache = require('../cache');
+const { createLinkLimiter } = require('../rateLimiter');
 const { randomSlug, isValidSlugFormat, isReserved } = require('../slug');
 const { validateTargetUrl, ValidationError } = require('../urlValidator');
 
@@ -31,7 +32,8 @@ const present = (l) => ({
 });
 
 // POST /links  { url, customSlug?, expiresAt? }
-router.post('/', auth, async (req, res, next) => {
+// auth runs first (sets req.userId), then createLinkLimiter enforces per-user limit.
+router.post('/', auth, createLinkLimiter, async (req, res, next) => {
   try {
     const { url, customSlug, expiresAt } = req.body || {};
     const targetUrl = await validateTargetUrl(url, { selfHost: SELF_HOST });
@@ -95,35 +97,58 @@ router.get('/', auth, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// GET /links/:id/stats
+// GET /links/:id/stats  (reads Postgres counters flushed from Redis every 30 s)
 router.get('/:id/stats', auth, async (req, res, next) => {
   try {
     if (!/^\d{1,18}$/.test(req.params.id)) return res.status(404).json({ error: 'not found' });
     const link = await pool.query(
-      'SELECT id, slug FROM links WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL',
+      'SELECT id, slug, total_clicks FROM links WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL',
       [req.params.id, req.userId]
     );
     // 404 (not 403) for other people's links: don't reveal that the id exists.
     if (!link.rows[0]) return res.status(404).json({ error: 'not found' });
 
-    const [total, daily, referrers] = await Promise.all([
-      pool.query('SELECT count(*)::int AS n FROM clicks WHERE link_id = $1', [req.params.id]),
+    const cutoffDay = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
+    const [daily, referrers, countries, userAgents] = await Promise.all([
       pool.query(
-        `SELECT date_trunc('day', clicked_at)::date AS day, count(*)::int AS clicks
-           FROM clicks
-          WHERE link_id = $1 AND clicked_at >= now() - interval '30 days'
-          GROUP BY 1 ORDER BY 1`,
+        `SELECT bucket AS day, clicks::int
+           FROM click_stats
+          WHERE link_id = $1 AND kind = 'day' AND bucket >= $2
+          ORDER BY bucket`,
+        [req.params.id, cutoffDay]
+      ),
+      pool.query(
+        `SELECT bucket AS referrer, clicks::int
+           FROM click_stats
+          WHERE link_id = $1 AND kind = 'ref'
+          ORDER BY clicks DESC, bucket ASC LIMIT 10`,
         [req.params.id]
       ),
       pool.query(
-        `SELECT COALESCE(referrer, '(direct)') AS referrer, count(*)::int AS clicks
-           FROM clicks WHERE link_id = $1
-          GROUP BY 1 ORDER BY 2 DESC LIMIT 10`,
+        `SELECT bucket AS country, clicks::int
+           FROM click_stats
+          WHERE link_id = $1 AND kind = 'country'
+          ORDER BY clicks DESC, bucket ASC LIMIT 10`,
+        [req.params.id]
+      ),
+      pool.query(
+        `SELECT bucket AS "userAgent", clicks::int
+           FROM click_stats
+          WHERE link_id = $1 AND kind = 'ua'
+          ORDER BY clicks DESC, bucket ASC LIMIT 10`,
         [req.params.id]
       ),
     ]);
-    res.json({ linkId: link.rows[0].id, slug: link.rows[0].slug,
-               totalClicks: total.rows[0].n, last30Days: daily.rows, topReferrers: referrers.rows });
+
+    res.json({
+      linkId: link.rows[0].id,
+      slug: link.rows[0].slug,
+      totalClicks: Number(link.rows[0].total_clicks),
+      last30Days: daily.rows,
+      topReferrers: referrers.rows,
+      topCountries: countries.rows,
+      topUserAgents: userAgents.rows,
+    });
   } catch (e) { next(e); }
 });
 
