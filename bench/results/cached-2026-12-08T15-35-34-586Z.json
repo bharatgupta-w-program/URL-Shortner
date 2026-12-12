@@ -1,0 +1,27 @@
+{
+  "label": "cached",
+  "cacheEnabled": "1",
+  "date": "2026-12-08T15:35:34.586Z",
+  "connections": 50,
+  "durationSec": 20,
+  "requestsPerSec": 3101,
+  "totalRequests": 62012,
+  "latencyMs": {
+    "p50": 6.5,
+    "p95": 18.99,
+    "p99": 31.01,
+    "max": 9414.61
+  },
+  "statusCodes": {
+    "302": 58973,
+    "404": 3039
+  },
+  "socketErrors": 3,
+  "timeouts": 3,
+  "cache": {
+    "hits": 61981,
+    "misses": 84,
+    "errors": 50,
+    "ratio": 0.9986
+  }
+}

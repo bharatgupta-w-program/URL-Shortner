@@ -1,0 +1,25 @@
+{
+  "name": "url-shortener",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node --env-file=.env src/server.js",
+    "seed": "node --env-file=.env bench/seed.js",
+    "bench": "node --env-file=.env bench/redirect-bench.js",
+    "cache-check": "node --env-file=.env bench/cache-check.js",
+    "migrate": "psql \"$DATABASE_URL\" -f schema.sql",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "ioredis": "^6.1.1",
+    "node": "^26.14.0",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "autocannon": "^9.0.0",
+    "nodemon": "^3.1.14"
+  }
+}

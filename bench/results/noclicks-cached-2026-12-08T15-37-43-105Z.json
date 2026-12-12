@@ -1,0 +1,28 @@
+{
+  "label": "noclicks-cached",
+  "cacheEnabled": "1",
+  "clickLogging": "0",
+  "date": "2026-12-08T15:37:43.105Z",
+  "connections": 50,
+  "durationSec": 20,
+  "requestsPerSec": 10514,
+  "totalRequests": 210266,
+  "latencyMs": {
+    "p50": 3.46,
+    "p95": 11.23,
+    "p99": 21.78,
+    "max": 80.38
+  },
+  "statusCodes": {
+    "302": 199609,
+    "404": 10657
+  },
+  "socketErrors": 0,
+  "timeouts": 0,
+  "cache": {
+    "hits": 210316,
+    "misses": 0,
+    "errors": 0,
+    "ratio": 1
+  }
+}

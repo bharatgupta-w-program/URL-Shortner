@@ -1,0 +1,22 @@
+{
+  "label": "baseline",
+  "cacheEnabled": "1",
+  "date": "2026-12-08T15:27:24.651Z",
+  "connections": 50,
+  "durationSec": 20,
+  "requestsPerSec": 3058,
+  "totalRequests": 61143,
+  "latencyMs": {
+    "p50": 16.04,
+    "p95": 18.53,
+    "p99": 21.46,
+    "max": 42.93
+  },
+  "statusCodes": {
+    "302": 58133,
+    "404": 3010
+  },
+  "socketErrors": 0,
+  "timeouts": 0,
+  "cache": null
+}

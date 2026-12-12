@@ -1,0 +1,27 @@
+# Local Postgres + Redis for this project.  Start:  docker compose up -d   Stop:  docker compose down
+services:
+  postgres:
+    image: postgres:16
+    container_name: urlshort-postgres
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: urlshort
+    ports:
+      - "5434:5432"            # 5434 on my machine (5433 is used by another project)
+    volumes:
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro   # creates tables on first start
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: urlshort-redis
+    # No disk persistence: this is a cache, losing it is fine.
+    # allkeys-lru: when memory is full, evict the least recently used keys.
+    command: ["redis-server", "--save", "", "--appendonly", "no",
+              "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:
