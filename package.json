@@ -4,12 +4,13 @@
   "private": true,
   "main": "src/server.js",
   "scripts": {
-    "dev": "nodemon src/server.js",
+    "dev": "nodemon --env-file=.env src/server.js",
     "start": "node --env-file=.env src/server.js",
     "seed": "node --env-file=.env bench/seed.js",
     "bench": "node --env-file=.env bench/redirect-bench.js",
     "cache-check": "node --env-file=.env bench/cache-check.js",
     "abuse-check": "node --env-file=.env bench/abuse-and-clicks-check.js",
+    "pages-check": "node --env-file=.env bench/pages-auth-check.js",
     "migrate": "node --env-file=.env bench/migrate.js",
     "test": "node --test tests/*.test.js"
   },

@@ -63,6 +63,7 @@ async function main() {
     env: {
       ...process.env,
       PORT: String(PORT),
+      ALLOW_DEV_HEADER_AUTH: '1',
       RL_ENABLED: '1',
       RL_ALGO: 'sliding',
       RL_CREATE_LIMIT: '3',

@@ -46,3 +46,12 @@ CREATE TABLE IF NOT EXISTS click_stats (
   clicks   BIGINT NOT NULL DEFAULT 0,
   PRIMARY KEY (link_id, kind, bucket)
 );
+
+-- === Authenticated Users ===
+CREATE TABLE IF NOT EXISTS users (
+  id            BIGSERIAL PRIMARY KEY,
+  name          TEXT        NOT NULL,
+  email         TEXT        NOT NULL UNIQUE,
+  password_hash TEXT        NOT NULL,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);

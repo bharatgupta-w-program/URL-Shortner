@@ -102,7 +102,7 @@ router.get('/:id/stats', auth, async (req, res, next) => {
   try {
     if (!/^\d{1,18}$/.test(req.params.id)) return res.status(404).json({ error: 'not found' });
     const link = await pool.query(
-      'SELECT id, slug, total_clicks FROM links WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL',
+      'SELECT id, slug, target_url, created_at, expires_at, total_clicks FROM links WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL',
       [req.params.id, req.userId]
     );
     // 404 (not 403) for other people's links: don't reveal that the id exists.
@@ -140,10 +140,15 @@ router.get('/:id/stats', auth, async (req, res, next) => {
       ),
     ]);
 
+    const row = link.rows[0];
     res.json({
-      linkId: link.rows[0].id,
-      slug: link.rows[0].slug,
-      totalClicks: Number(link.rows[0].total_clicks),
+      linkId: row.id,
+      slug: row.slug,
+      shortUrl: `${BASE_URL}/${row.slug}`,
+      targetUrl: row.target_url,
+      createdAt: row.created_at,
+      expiresAt: row.expires_at,
+      totalClicks: Number(row.total_clicks),
       last30Days: daily.rows,
       topReferrers: referrers.rows,
       topCountries: countries.rows,

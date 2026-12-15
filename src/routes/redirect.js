@@ -4,6 +4,7 @@ const cache = require('../cache');
 const { redirectLimiter } = require('../rateLimiter');
 const clickCounter = require('../clickCounter');
 const { isValidSlugFormat } = require('../slug');
+const { wantsHtml, renderStatusHtml } = require('../statusPage');
 
 const router = express.Router();
 // Diagnostic switch for benchmarks ONLY: CLICK_LOGGING=0 skips click counting,
@@ -14,7 +15,17 @@ const CLICK_LOGGING = process.env.CLICK_LOGGING !== '0';
 router.get('/:slug', redirectLimiter, async (req, res, next) => {
   try {
     const { slug } = req.params;
-    if (!isValidSlugFormat(slug)) return res.status(404).json({ error: 'not found' });
+    if (!isValidSlugFormat(slug)) {
+      if (wantsHtml(req)) {
+        return res.status(404).type('html').send(renderStatusHtml({
+          code: 404,
+          title: 'Short link not found',
+          message: `No short link matches "/${slug}". Check the URL for typos or create a new one.`,
+          skyProgress: '0.68',
+        }));
+      }
+      return res.status(404).json({ error: 'not found' });
+    }
 
     // CACHE-ASIDE, step 1: ask Redis first. null = miss (or Redis down / cache disabled).
     let entry = await cache.get(slug);
@@ -30,9 +41,27 @@ router.get('/:slug', redirectLimiter, async (req, res, next) => {
       cache.set(slug, entry);
     }
 
-    if (entry.s === 'nf') return res.status(404).json({ error: 'not found' });
+    if (entry.s === 'nf') {
+      if (wantsHtml(req)) {
+        return res.status(404).type('html').send(renderStatusHtml({
+          code: 404,
+          title: 'Short link not found',
+          message: `The link "/${slug}" doesn't exist yet.`,
+          skyProgress: '0.68',
+        }));
+      }
+      return res.status(404).json({ error: 'not found' });
+    }
     // Re-check expiry even on a cache hit, so a cached link can never outlive expires_at.
     if (entry.s === 'gone' || (entry.exp && Date.parse(entry.exp) <= Date.now())) {
+      if (wantsHtml(req)) {
+        return res.status(410).type('html').send(renderStatusHtml({
+          code: 410,
+          title: 'This sun has already set',
+          message: `The short link "/${slug}" has expired or was deleted by its owner.`,
+          skyProgress: '0.92',
+        }));
+      }
       return res.status(410).json({ error: 'link is no longer available' });
     }
 

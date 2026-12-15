@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Link Analytics — Dusk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <div class="stars" id="stars"></div>
+    <div class="shooting-star"></div>
+    <div class="moon"></div>
+    <div class="sun"><div class="sun-core"></div></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="horizon-glow"></div>
+    <svg class="hills" viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <path class="hill hill-back"  d="M0,170 C180,110 330,150 480,120 C650,85 780,150 960,115 C1120,85 1290,130 1440,105 L1440,320 L0,320 Z" />
+      <path class="hill hill-mid"   d="M0,215 C160,175 300,230 470,195 C640,160 760,225 930,200 C1110,172 1260,225 1440,190 L1440,320 L0,320 Z" />
+      <path class="hill hill-front" d="M0,262 C200,232 360,282 560,255 C760,228 900,284 1100,262 C1250,246 1350,270 1440,258 L1440,320 L0,320 Z" />
+    </svg>
+  </div>
+
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <a class="brand" href="/"><span class="brand-dot"></span>Dusk</a>
+      <a class="btn btn-ghost" href="/">&larr; All links</a>
+    </div>
+    <span class="phase-chip" id="phaseChip">Midday</span>
+    <div class="user-box">
+      <span class="user-pill">
+        <span class="user-avatar" id="userAvatar">•</span>
+        <span id="userNameLabel">Loading…</span>
+      </span>
+      <button id="logoutBtn" type="button" class="btn btn-ghost">Sign out</button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <div id="pageAlert" class="alert hidden" role="status" style="margin-bottom:18px;"></div>
+
+    <div class="glass stats-meta-card" id="metaCard">
+      <div>
+        <p class="eyebrow">Authenticated Link Analytics</p>
+        <h2 id="slugHeading">Loading…</h2>
+        <p class="muted" id="targetLine" style="word-break:break-all;margin-top:6px;"></p>
+        <p class="muted small" id="datesLine"></p>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+        <div class="stats-hero" style="margin:0;min-width:190px;">
+          <span class="muted small">Total clicks</span>
+          <strong id="totalClicksNum">0</strong>
+        </div>
+        <div class="link-actions">
+          <a id="visitBtn" class="btn btn-primary" href="#" target="_blank" rel="noopener">Visit short link &nearr;</a>
+          <button id="copyBtn" type="button" class="btn btn-ghost">Copy URL</button>
+          <button id="flushNowBtn" type="button" class="btn btn-soft">Flush Redis to DB</button>
+          <button id="deleteBtn" type="button" class="btn btn-danger">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass panel" style="margin-bottom:20px;">
+      <div class="panel-head">
+        <h3>Simulate geo clicks (Redis INCR / HINCRBY)</h3>
+        <small class="muted" id="pendingHint">Click a country, then press "Flush Redis to DB" (or wait 30 s) to see Postgres update.</small>
+      </div>
+      <div class="link-actions">
+        <button type="button" class="btn btn-ghost" data-cc="IN">India (IN)</button>
+        <button type="button" class="btn btn-ghost" data-cc="US">USA (US)</button>
+        <button type="button" class="btn btn-ghost" data-cc="DE">Germany (DE)</button>
+        <button type="button" class="btn btn-ghost" data-cc="JP">Japan (JP)</button>
+        <button type="button" class="btn btn-ghost" data-cc="GB">UK (GB)</button>
+        <button type="button" class="btn btn-ghost" data-cc="BR">Brazil (BR)</button>
+      </div>
+    </div>
+
+    <div class="stats-cards-grid" id="chartsGrid">
+      <div class="glass panel">
+        <h3>Daily clicks (last 30 days)</h3>
+        <div id="dailyBars" style="margin-top:14px;"></div>
+      </div>
+      <div class="glass panel">
+        <h3>Top referrers</h3>
+        <div id="refBars" style="margin-top:14px;"></div>
+      </div>
+      <div class="glass panel">
+        <h3>Top countries</h3>
+        <div id="countryBars" style="margin-top:14px;"></div>
+      </div>
+      <div class="glass panel">
+        <h3>Top browsers &amp; clients</h3>
+        <div id="uaBars" style="margin-top:14px;"></div>
+      </div>
+    </div>
+
+    <section class="night-end">
+      <p class="eyebrow">Night</p>
+      <h2>End of report.</h2>
+      <p class="lede">Every redirect is served from Redis in under 9 ms at p95.</p>
+      <a class="btn btn-ghost" href="/">&larr; Back to dashboard</a>
+    </section>
+  </main>
+
+  <script src="/static/sky.js"></script>
+  <script src="/static/stats.js"></script>
+</body>
+</html>

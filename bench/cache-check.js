@@ -24,7 +24,7 @@ const api = (method, p, body) => fetch(BASE + p, { method, headers: USER, body: 
 async function main() {
   const redis = new Redis(process.env.REDIS_URL || 'redis://localhost:6379');
   const server = spawn(process.execPath, ['--env-file=.env', 'src/server.js'], {
-    env: { ...process.env, PORT: String(PORT), CACHE_ENABLED: '1' },
+    env: { ...process.env, PORT: String(PORT), CACHE_ENABLED: '1', ALLOW_DEV_HEADER_AUTH: '1' },
     stdio: ['ignore', 'inherit', 'inherit'], cwd: path.join(__dirname, '..'),
   });
   try {

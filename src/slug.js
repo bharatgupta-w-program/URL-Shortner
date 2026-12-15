@@ -5,8 +5,8 @@ const DEFAULT_LENGTH = 7; // 62^7 ≈ 3.5 trillion
 
 // Paths that must never be claimed as slugs (they collide with real routes).
 const RESERVED = new Set([
-  'links', 'api', 'health', 'admin', 'login', 'logout', 'static',
-  'assets', 'favicon.ico', 'robots.txt', 'stats',
+  'links', 'api', 'health', 'admin', 'login', 'logout', 'signup', 'register',
+  'auth', 'static', 'assets', 'favicon.ico', 'robots.txt', 'stats',
 ]);
 
 const CUSTOM_RE = /^[A-Za-z0-9_-]{3,32}$/;
